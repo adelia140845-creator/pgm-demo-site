@@ -1,21 +1,77 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pgm demo</title>
+<title>kalkulator</title>
 <style>
- body{margin:0;font:15px/1.6 -apple-system,'Segoe UI',sans-serif;background:#0d1117;color:#e6edf3;
+ body{margin:0;font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;background:#0d1117;color:#e6edf3;
       display:flex;min-height:100vh;align-items:center;justify-content:center}
- .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:34px 40px;max-width:480px;text-align:center}
- h1{font-size:22px;margin:0 0 6px}
- .sub{color:#8b949e;margin:0 0 18px;font-size:13px}
- code{font-family:ui-monospace,Consolas,monospace;background:#21262d;border-radius:4px;padding:2px 6px;font-size:13px}
- .foot{margin-top:22px;color:#8b949e;font-size:12px}
+ .wrap{display:flex;gap:22px;align-items:center}
+ .calc{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;width:250px}
+ h1{font-size:13px;color:#8b949e;margin:0 0 12px;font-weight:600}
+ #scr{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px 12px;text-align:right;
+      font-family:ui-monospace,Consolas,monospace;font-size:22px;min-height:44px;word-break:break-all}
+ .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+ button{font:inherit;border-radius:6px;border:1px solid #30363d;background:#21262d;color:#e6edf3;padding:11px 0;cursor:pointer}
+ button:hover{filter:brightness(1.2)}
+ button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}
+ .op{background:#21262d;color:#4c8dff}
+ .eq{background:#4c8dff;border-color:#4c8dff;color:#fff;grid-column:span 2}
+ .cl{color:#f85149}
+ .note{max-width:300px}
+ .note h2{font-size:15px;margin:0 0 6px}
+ .note p{color:#8b949e;font-size:13px;margin:0}
+ .note code{font-family:ui-monospace,Consolas,monospace;background:#21262d;border-radius:4px;padding:1px 5px;font-size:12px}
 </style></head>
 <body>
-<div class="card">
- <h1>pgm demo site</h1>
- <p class="sub">Halaman statis yang di-push lewat <code>pgm git --as adelia140845-creator</code>.</p>
- <p>Satu akun GitHub global, N akun aktif sekaligus: token di-inject per invocation, tanpa <code>gh auth switch</code>.</p>
- <p class="foot">pan-gitmanager · commit identity akun adelia</p>
+<div class="wrap">
+ <div class="calc">
+  <h1>KALKULATOR</h1>
+  <div id="scr">0</div>
+  <div class="grid" id="keys"></div>
+ </div>
+ <div class="note">
+  <h2>di-host via GitHub Pages</h2>
+  <p>Halaman ini di-commit dan di-push oleh <code>pgm git --as adelia140845-creator</code>: akun aktif global tidak disentuh.</p>
+ </div>
 </div>
+<script>
+const scr=document.getElementById('scr');
+const K=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','C','=','BK','()'];
+const g=document.getElementById('keys');
+K.forEach(t=>{
+ const b=document.createElement('button');
+ b.textContent=t;
+ b.className=/[+\-*/.]/.test(t)&&t!=='C'?'op':(t==='='?'eq':(t==='C'?'cl':''));
+ if(t==='=')b.className='eq';
+ b.onclick=()=>press(t);
+ g.appendChild(b);
+});
+let cur='0',last=null,op=null,reset=false;
+function show(){scr.textContent=cur}
+function press(t){
+ if('0123456789.'.includes(t)){
+  cur=reset? t:(cur==='0'?t:cur+t);
+  reset=false;return;
+ }
+ if(t==='C'){cur='0';last=null;op=null;reset=true;show();return}
+ if(t==='BK'){cur=cur.length>1?cur.slice(0,-1):'0';reset=false;show();return}
+ if(t==='()'){cur=cur+'(';reset=false;show();return}
+ if(/[+\-*/]/.test(t)){
+  if(op&&!reset){eq()}
+  last=cur;op=t;cur='0';reset=true;return;
+ }
+ if(t==='='){eq();return}
+}
+function eq(){
+ if(op===null||last===null)return;
+ let a=parseFloat(last),b=parseFloat(cur);
+ let r;
+ switch(op){case '+':r=a+b;break;case '-':r=a-b;break;case '*':r=a*b;break;
+  case '/':r=b===0?NaN:a/b;break}
+ if(Number.isNaN(r)){cur='error';op=null;last=null;show();return}
+ cur=String(Math.round(r*1e10)/1e10);
+ last=null;op=null;reset=true;show();
+}
+show();
+</script>
 </body></html>
