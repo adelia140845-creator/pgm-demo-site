@@ -1,45 +1,146 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>kalkulator</title>
+<title>Website Sederhana — Kalkulator &amp; Money Changer</title>
 <style>
- body{margin:0;font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;background:#0d1117;color:#e6edf3;
-      display:flex;min-height:100vh;align-items:center;justify-content:center}
- .wrap{display:flex;gap:22px;align-items:center}
- .calc{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;width:250px}
- h1{font-size:13px;color:#8b949e;margin:0 0 12px;font-weight:600}
- #scr{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px 12px;text-align:right;
+ :root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--fg:#e6edf3;--muted:#8b949e;--accent:#4c8dff;--danger:#f85149}
+ *{box-sizing:border-box}
+ body{margin:0;font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--fg);
+      min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+ button{font:inherit;cursor:pointer}
+ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ .view{display:none;width:100%;max-width:620px}
+ .view.active{display:block}
+ .top{margin-bottom:12px}
+ .back{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:6px 10px;font-size:12px}
+ .back:hover{color:var(--fg);border-color:var(--accent)}
+ .content{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+ .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;width:270px}
+ .panel h1{font-size:13px;color:var(--muted);margin:0 0 12px;font-weight:600;letter-spacing:.4px}
+ code{font-family:ui-monospace,Consolas,monospace;background:#21262d;border-radius:4px;padding:1px 5px;font-size:12px}
+
+ /* menu */
+ .menu{max-width:520px;margin:0 auto;text-align:center}
+ .menu h1{font-size:20px;margin:0 0 6px}
+ .menu .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+ .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .menu-card{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
+            background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--fg);padding:22px 14px}
+ .menu-card:hover{border-color:var(--accent);filter:brightness(1.1)}
+ .menu-card .ico{font-size:24px;line-height:1;color:var(--accent)}
+ .menu-card small{color:var(--muted);font-size:12px}
+ .menu .foot{color:var(--muted);font-size:12px;margin:18px 0 0}
+
+ /* calculator */
+ #scr{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;text-align:right;
       font-family:ui-monospace,Consolas,monospace;font-size:22px;min-height:44px;word-break:break-all}
  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
- button{font:inherit;border-radius:6px;border:1px solid #30363d;background:#21262d;color:#e6edf3;padding:11px 0;cursor:pointer}
- button:hover{filter:brightness(1.2)}
- button:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}
- .op{background:#21262d;color:#4c8dff}
- .eq{background:#4c8dff;border-color:#4c8dff;color:#fff;grid-column:span 2}
- .cl{color:#f85149}
+ .grid button{border-radius:6px;border:1px solid var(--border);background:#21262d;color:var(--fg);padding:11px 0}
+ .grid button:hover{filter:brightness(1.2)}
+ .grid .op{color:var(--accent)}
+ .grid .eq{background:var(--accent);border-color:var(--accent);color:#fff;grid-column:span 2}
+ .grid .cl{color:var(--danger)}
  .note{max-width:300px}
  .note h2{font-size:15px;margin:0 0 6px}
- .note p{color:#8b949e;font-size:13px;margin:0}
- .note code{font-family:ui-monospace,Consolas,monospace;background:#21262d;border-radius:4px;padding:1px 5px;font-size:12px}
+ .note p{color:var(--muted);font-size:13px;margin:0}
+
+ /* money changer */
+ .money{width:300px}
+ #m-result{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px;text-align:right;
+           font-family:ui-monospace,Consolas,monospace;font-size:20px;min-height:44px;word-break:break-all}
+ #m-rate{color:var(--muted);font-size:11px;margin:8px 0 0;text-align:right;min-height:16px}
+ .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+ .field label{font-size:12px;color:var(--muted)}
+ .field input,.field select{font:inherit;background:var(--bg);border:1px solid var(--border);border-radius:6px;
+                            color:var(--fg);padding:9px 10px;width:100%}
+ .field input:focus-visible,.field select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+ .row{display:flex;gap:10px}
+ .row .field{flex:1}
+ .swap{width:100%;margin:0 0 10px;padding:8px 0;border-radius:6px;border:1px solid var(--border);
+        background:#21262d;color:var(--accent)}
+ .swap:hover{filter:brightness(1.2)}
+ @media(max-width:600px){.menu-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
-<div class="wrap">
- <div class="calc">
-  <h1>KALKULATOR</h1>
-  <div id="scr">0</div>
-  <div class="grid" id="keys"></div>
+
+<section id="menu" class="view active" aria-label="Menu utama">
+ <div class="menu">
+  <h1>WEBSITE SEDERHANA</h1>
+  <p class="sub">Pilih menu yang ingin dipakai:</p>
+  <div class="menu-grid">
+   <button class="menu-card" type="button" data-go="calc">
+    <span class="ico" aria-hidden="true">∑</span>
+    <strong>Kalkulator</strong>
+    <small>Hitung operasi dasar</small>
+   </button>
+   <button class="menu-card" type="button" data-go="money">
+    <span class="ico" aria-hidden="true">Rp</span>
+    <strong>Money Changer</strong>
+    <small>Konversi kurs indikatif</small>
+   </button>
+  </div>
+  <p class="foot">Halaman ini di-commit dan di-push oleh <code>pgm git --as adelia140845-creator</code>: akun aktif global tidak disentuh.</p>
  </div>
- <div class="note">
-  <h2>di-host via GitHub Pages</h2>
-  <p>Halaman ini di-commit dan di-push oleh <code>pgm git --as adelia140845-creator</code>: akun aktif global tidak disentuh.</p>
+</section>
+
+<section id="calc" class="view" aria-label="Kalkulator">
+ <div class="top"><button class="back" type="button" data-go="menu">← Menu</button></div>
+ <div class="content">
+  <div class="panel calc">
+   <h1>KALKULATOR</h1>
+   <div id="scr">0</div>
+   <div class="grid" id="keys"></div>
+  </div>
+  <div class="note">
+   <h2>di-host via GitHub Pages</h2>
+   <p>Halaman ini di-commit dan di-push oleh <code>pgm git --as adelia140845-creator</code>: akun aktif global tidak disentuh.</p>
+  </div>
  </div>
-</div>
+</section>
+
+<section id="money" class="view" aria-label="Money Changer">
+ <div class="top"><button class="back" type="button" data-go="menu">← Menu</button></div>
+ <div class="content">
+  <div class="panel money">
+   <h1>MONEY CHANGER</h1>
+   <div class="field">
+    <label for="m-amount">Jumlah</label>
+    <input id="m-amount" type="number" min="0" step="any" value="100">
+   </div>
+   <div class="row">
+    <div class="field">
+     <label for="m-from">Dari</label>
+     <select id="m-from"></select>
+    </div>
+    <div class="field">
+     <label for="m-to">Ke</label>
+     <select id="m-to"></select>
+    </div>
+   </div>
+   <button class="swap" id="m-swap" type="button">⇄ Tukar mata uang</button>
+   <div id="m-result" aria-live="polite">0</div>
+   <p id="m-rate"></p>
+  </div>
+ </div>
+</section>
+
 <script>
+// ---- navigation: menu -> kalkulator / money changer ----
+const views=document.querySelectorAll('.view');
+function showView(id){
+ views.forEach(v=>v.classList.toggle('active',v.id===id));
+}
+document.querySelectorAll('[data-go]').forEach(el=>{
+ el.addEventListener('click',()=>showView(el.dataset.go));
+});
+
+// ---- calculator ----
 const scr=document.getElementById('scr');
 const K=['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','C','=','BK','()'];
 const g=document.getElementById('keys');
 K.forEach(t=>{
  const b=document.createElement('button');
+ b.type='button';
  b.textContent=t;
  b.className=/[+\-*/.]/.test(t)&&t!=='C'?'op':(t==='='?'eq':(t==='C'?'cl':''));
  if(t==='=')b.className='eq';
@@ -73,5 +174,33 @@ function eq(){
  last=null;op=null;reset=true;show();
 }
 show();
+
+// ---- money changer (kurs indikatif: 1 unit mata uang = ... IDR) ----
+const RATES={IDR:1,USD:16000,SGD:12000,EUR:17500,MYR:3600,JPY:105};
+const fromSel=document.getElementById('m-from');
+const toSel=document.getElementById('m-to');
+const amountIn=document.getElementById('m-amount');
+const resultEl=document.getElementById('m-result');
+const rateEl=document.getElementById('m-rate');
+Object.keys(RATES).forEach(code=>{
+ fromSel.add(new Option(code,code));
+ toSel.add(new Option(code,code));
+});
+fromSel.value='USD';
+toSel.value='IDR';
+const fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
+function convert(){
+ const amount=parseFloat(amountIn.value);
+ if(!Number.isFinite(amount)||amount<0){resultEl.textContent='0';rateEl.textContent='';return;}
+ const from=fromSel.value,to=toSel.value;
+ const value=amount*RATES[from]/RATES[to];
+ resultEl.textContent=`${fmt.format(value)} ${to}`;
+ rateEl.textContent=`1 ${from} = ${fmt.format(RATES[from]/RATES[to])} ${to} · kurs indikatif`;
+}
+[amountIn,fromSel,toSel].forEach(el=>el.addEventListener('input',convert));
+document.getElementById('m-swap').addEventListener('click',()=>{
+ const f=fromSel.value;fromSel.value=toSel.value;toSel.value=f;convert();
+});
+convert();
 </script>
 </body></html>
